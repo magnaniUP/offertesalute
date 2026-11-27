@@ -2,12 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://www.offertesalute.it/</loc>
+    <loc>https://offertesalute.it/</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://www.offertesalute.it/assets/images/uro-active-bottle.png</image:loc>
+      <image:loc>https://offertesalute.it/assets/images/uro-active-bottle.png</image:loc>
       <image:title>Uro Active — Integratore per il benessere della prostata</image:title>
       <image:caption>Flacone di Uro Active da 20 compresse per il benessere urinario e prostatico</image:caption>
     </image:image>
