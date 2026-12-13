@@ -17,12 +17,22 @@ function getIp(req) {
   return (req.socket && req.socket.remoteAddress) || '';
 }
 
-function parseBody(req) {
-  if (req.body && typeof req.body === 'object') {
+async function parseBody(req) {
+  if (req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
     return req.body;
   }
-  if (typeof req.body === 'string') {
+  if (typeof req.body === 'string' && req.body.length > 0) {
     return Object.fromEntries(new URLSearchParams(req.body));
+  }
+  if (req.readable) {
+    const chunks = [];
+    for await (const chunk of req) {
+      chunks.push(chunk);
+    }
+    const raw = Buffer.concat(chunks).toString('utf8');
+    if (raw) {
+      return Object.fromEntries(new URLSearchParams(raw));
+    }
   }
   return {};
 }
@@ -52,19 +62,21 @@ async function sendToEndpoints(endpoints, data) {
       });
       clearTimeout(timeout);
 
+      const text = await response.text();
+      console.log(`[Netvork] ${endpoint} -> HTTP ${response.status}: ${text}`);
+
       if (response.ok) {
-        const text = await response.text();
         try {
           const json = JSON.parse(text);
-          if (json && typeof json.status !== 'undefined') {
+          if (json && json.status && json.status !== 'error') {
             return true;
           }
         } catch (_) {
           // Try next endpoint if response is not valid JSON
         }
       }
-    } catch (_) {
-      // Try next endpoint on network/timeout error
+    } catch (err) {
+      console.error(`[Netvork] ${endpoint} error:`, err && err.message ? err.message : err);
     }
   }
   return false;
@@ -76,8 +88,17 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const body = parseBody(req);
+  const body = await parseBody(req);
   const trim = (val) => (val ? String(val).trim() : '');
+
+  console.log('[Lead] Incoming POST:', {
+    offer_id: trim(body.offer_id),
+    country: trim(body.country),
+    lang: trim(body.lang),
+    hasName: Boolean(trim(body.name)),
+    hasPhone: Boolean(trim(body.phone)),
+    tokenSuffix: TOKEN.slice(-4)
+  });
 
   const data = {
     token: TOKEN,
