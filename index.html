@@ -267,7 +267,7 @@
               Offerta Limitata: <span>Ordina Uro Active al 50% di sconto</span> e paga comodamente alla consegna!
             </p>
             <div class="order-form-error js-order-error" role="alert"></div>
-            <form class="order-form js-order-form" action="uroactive/uroactive.php" method="POST">
+            <form class="order-form js-order-form" action="/api/uroactive" method="POST">
               <input type="hidden" name="offer_id" value="5719">
               <input type="hidden" name="country" value="IT">
               <input type="hidden" name="lang" value="it">
@@ -1333,7 +1333,7 @@
                 Compila il modulo: <span>offerta valida fino a esaurimento scorte</span>
               </p>
               <div class="order-form-error js-order-error" role="alert"></div>
-              <form class="order-form js-order-form" action="uroactive/uroactive.php" method="POST">
+              <form class="order-form js-order-form" action="/api/uroactive" method="POST">
                 <input type="hidden" name="offer_id" value="5719">
                 <input type="hidden" name="country" value="IT">
                 <input type="hidden" name="lang" value="it">
