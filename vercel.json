@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/uroactive/uroactive.php",
+      "destination": "/api/uroactive"
+    }
+  ]
+}
