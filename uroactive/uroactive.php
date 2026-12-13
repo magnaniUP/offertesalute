@@ -63,7 +63,7 @@ function healthCheck()
 
     try {
         $data = array(
-            'offer_id' => 5719,
+            'offer_id' => 1589,
             'ip' => getIp(),
             'name' => 'Test',
             'phone' => '+12345',
