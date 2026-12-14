@@ -1,10 +1,8 @@
 <?php
 
 const TOKEN = 'cb7e7905db30679d356620aa1de3bd07'; // Replace it with your own from your personal account
-const ENDPOINT_1 = 'https://api.netvork.net/v1/new-lead';
-const ENDPOINT_2 = 'https://api2.netvork.net/v1/new-lead';
-const ENDPOINT_3 = 'https://api.stage.netvork.net/v1/new-lead';
-const ENDPOINT_4 = 'https://api2.stage.netvork.net/v1/new-lead';
+const ENDPOINT_1 = 'https://api.webvork.com/v1/new-lead';
+const ENDPOINT_2 = 'https://api2.webvork.com/v1/new-lead';
 
 if (!empty($_POST)) {
     $data = array(
@@ -19,35 +17,19 @@ if (!empty($_POST)) {
         'utm_campaign' => !empty($_POST['utm_campaign']) ? trim($_POST['utm_campaign']) : '',
         'utm_content' => !empty($_POST['utm_content']) ? trim($_POST['utm_content']) : '',
         'utm_term' => !empty($_POST['utm_term']) ? trim($_POST['utm_term']) : '',
-        'url' => !empty($_POST['url']) ? trim($_POST['url']) : '',
-        'session_guid' => !empty($_POST['guid']) ? trim($_POST['guid']) : '',
-        'session_first_guid' => !empty($_POST['first_guid']) ? trim($_POST['first_guid']) : '',
         'ip' => getIp(),
     );
 
-    if(strpos($data['url'], '.stage.netvork.net') !== false) {
-        $count = 3;
-        while ($count--) {
-            if (apiNetvorkStageV1NewLead($data)) {
-                break;
-            } else {
-                sleep(5); // Увеличить до 5
-            }
-        }
-    } else {
-        $count = 3;
-        while ($count--) {
-            if (apiNetvorkV1NewLead($data)) {
-                break;
-            } else {
-                sleep(5); // Увеличить до 5
-            }
+    $count = 3;
+    while ($count--) {
+        if (apiWebvorkV1NewLead($data)) {
+            break;
+        } else {
+            sleep(2);
         }
     }
 
-    $queryString = strpos($data['url'], '?') !== false ? substr($data['url'], strpos($data['url'], '?')) : '';
-
-    header("Location: ./sedaminsuccess.html" . $queryString);
+    header("Location: sedaminsuccess.html");
     die();
 }
 
@@ -61,9 +43,14 @@ function healthCheck()
 
     echo '<h3>Health check</h3>';
 
+    if ('3532ccb861ab10ef86a6d073c27c1246' == TOKEN) {
+        echo 'Error: TOKEN is registered by default, you need to replace it with a token from your personal account. <br>';
+    }
+
     try {
         $data = array(
-            'offer_id' => 410,
+            'token' => TOKEN,
+            'offer_id' => 1,
             'ip' => getIp(),
             'name' => 'Test',
             'phone' => '+12345',
@@ -98,35 +85,13 @@ function checkUserAgent()
     }
 }
 
-function apiNetvorkV1NewLead($data)
+function apiWebvorkV1NewLead($data)
 {
     checkData($data);
 
     $client = new SuperClient();
     $client->addEndpoint(ENDPOINT_1)
         ->addEndpoint(ENDPOINT_2)
-        ->setWaitHttpStatus200(true);
-
-    $response = $client->send($data);
-
-    $json = json_decode($response, true);
-
-    if (isset($json['status'])) {
-
-        return true;
-    }
-
-    return false;
-}
-
-
-function apiNetvorkStageV1NewLead($data)
-{
-    checkData($data);
-
-    $client = new SuperClient();
-    $client->addEndpoint(ENDPOINT_3)
-        ->addEndpoint(ENDPOINT_4)
         ->setWaitHttpStatus200(true);
 
     $response = $client->send($data);
@@ -151,21 +116,27 @@ function checkData($data)
         $referer = $_SERVER['HTTP_REFERER'];
     }
 
+    // the token is missing or registered by default
+    if (empty($data['token']) || '3532ccb861ab10ef86a6d073c27c1246' == $data['token']) {
+        header("Location: ' . $referer . ' ?error=token");
+        die();
+    }
+
     // the offer is missing or registered by default
     if (empty($data['offer_id'])) {
-        header("Location: " . $referer . "?error=offer");
+        header("Location: ' . $referer . ' ?error=offer");
         die();
     }
 
     // the phone is missing
     if (empty($data['phone'])) {
-        header("Location: " . $referer . "?error=phone");
+        header("Location: ' . $referer . ' ?error=phone");
         die();
     }
 
     // the country is missing
     if (empty($data['country'])) {
-        header("Location: " . $referer . "?error=country");
+        header("Location: ' . $referer . ' ?error=country");
         die();
     }
 }
@@ -231,24 +202,6 @@ class SuperClient
 
         $response = $this->catchResponse();
         $this->closeAllRequests();
-
-        if (empty($response) && function_exists('curl_init')) {
-            foreach ($this->endpoints as $endpoint) {
-                $ch = curl_init($endpoint);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($ch, CURLOPT_POST, true);
-                curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($data));
-                curl_setopt($ch, CURLOPT_TIMEOUT, 15);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-                curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0');
-                $curlRes = curl_exec($ch);
-                curl_close($ch);
-                if (!empty($curlRes)) {
-                    return $curlRes;
-                }
-            }
-        }
 
         return $response ? $this->getResponseBody($response['rawResponse']) : '';
     }
@@ -445,4 +398,3 @@ class SuperClient
         return $body;
     }
 }
-
