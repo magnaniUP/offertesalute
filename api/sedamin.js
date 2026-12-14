@@ -1,10 +1,8 @@
 const crypto = require('crypto');
 
-const TOKEN = 'ed48d1510bf96ccdd2a080314dd3f0ac';
-const ENDPOINT_1 = 'https://api.netvork.net/v1/new-lead';
-const ENDPOINT_2 = 'https://api2.netvork.net/v1/new-lead';
-const ENDPOINT_3 = 'https://api.stage.netvork.net/v1/new-lead';
-const ENDPOINT_4 = 'https://api2.stage.netvork.net/v1/new-lead';
+const TOKEN = 'cb7e7905db30679d356620aa1de3bd07';
+const ENDPOINT_1 = 'https://api.webvork.com/v1/new-lead';
+const ENDPOINT_2 = 'https://api2.webvork.com/v1/new-lead';
 
 function getIp(req) {
   const xff = req.headers['x-forwarded-for'];
@@ -63,7 +61,7 @@ async function sendToEndpoints(endpoints, data) {
       clearTimeout(timeout);
 
       const text = await response.text();
-      console.log(`[Netvork] ${endpoint} -> HTTP ${response.status}: ${text}`);
+      console.log(`[Webvork] ${endpoint} -> HTTP ${response.status}: ${text}`);
 
       if (response.ok) {
         try {
@@ -76,7 +74,7 @@ async function sendToEndpoints(endpoints, data) {
         }
       }
     } catch (err) {
-      console.error(`[Netvork] ${endpoint} error:`, err && err.message ? err.message : err);
+      console.error(`[Webvork] ${endpoint} error:`, err && err.message ? err.message : err);
     }
   }
   return false;
@@ -100,6 +98,7 @@ module.exports = async function handler(req, res) {
     tokenSuffix: TOKEN.slice(-4)
   });
 
+  const pageUrl = trim(body.url);
   const data = {
     token: TOKEN,
     offer_id: trim(body.offer_id),
@@ -112,9 +111,6 @@ module.exports = async function handler(req, res) {
     utm_campaign: trim(body.utm_campaign),
     utm_content: trim(body.utm_content),
     utm_term: trim(body.utm_term),
-    url: trim(body.url),
-    session_guid: trim(body.guid),
-    session_first_guid: trim(body.first_guid),
     ip: getIp(req)
   };
 
@@ -137,17 +133,15 @@ module.exports = async function handler(req, res) {
     return;
   }
 
-  const endpoints = data.url.includes('.stage.netvork.net')
-    ? [ENDPOINT_3, ENDPOINT_4]
-    : [ENDPOINT_1, ENDPOINT_2];
+  const endpoints = [ENDPOINT_1, ENDPOINT_2];
 
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     const ok = await sendToEndpoints(endpoints, data);
     if (ok) break;
   }
 
-  const qIndex = data.url.indexOf('?');
-  const queryString = qIndex !== -1 ? data.url.slice(qIndex) : '';
+  const qIndex = pageUrl.indexOf('?');
+  const queryString = qIndex !== -1 ? pageUrl.slice(qIndex) : '';
 
   res.writeHead(302, { Location: `/sedamin/sedaminsuccess.html${queryString}` });
   res.end();
