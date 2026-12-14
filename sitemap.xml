@@ -12,4 +12,15 @@
       <image:caption>Flacone di Uro Active da 20 compresse per il benessere urinario e prostatico</image:caption>
     </image:image>
   </url>
+  <url>
+    <loc>https://offertesalute.it/sedamin.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://offertesalute.it/assets/images/sedamin-bottle.png</image:loc>
+      <image:title>Sedamin — Integratore per il sistema nervoso e il benessere mentale</image:title>
+      <image:caption>Flacone di Sedamin da 30 capsule Geberich Swiss Quality con Ashwagandha, L-Teanina, Passiflora, Camomilla, Magnesio e Vitamine B</image:caption>
+    </image:image>
+  </url>
 </urlset>
